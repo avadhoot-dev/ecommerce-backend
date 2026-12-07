@@ -4,86 +4,20 @@ import requestLogger from "./middleware/logger.js";
 import adminAuth from "./middleware/adminAuth.js";
 import errorHandler from "./middleware/errorHandler.js";
 import pool from "../config/db.js";
+import productRoutes from "./routes/productRoutes.js";
 const app = express();
 
 app.use(express.json(), morgan("dev"), requestLogger);
+
 app.get("/", (req, res) => {
   res.send("Welcome to the Ecommerce Backend!");
 });
 
-app.get("/products", async (req, res) => {
-  try {
-    const result = await pool.query(
-      "SELECT products.*, categories.name AS category_name FROM products INNER JOIN categories ON products.category_id = categories.id",
-    );
-    res.json(result.rows);
-  } catch (error) {
-    console.error("Error fetching product:", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-});
+app.use("/products", productRoutes);
+app.use("/products", productRoutes);
+app.use("/products/:id", productRoutes);
 
-app.post("/products", adminAuth, async (req, res) => {
-  try {
-    const product = req.body;
-    if (
-      typeof product.name !== "string" ||
-      !product.name.trim() ||
-      typeof product.description !== "string" ||
-      !product.description.trim() ||
-      !Number.isFinite(product.price) ||
-      product.price <= 0 ||
-      !Number.isInteger(product.stock) ||
-      product.stock < 0 ||
-      !Number.isInteger(product.category_id) ||
-      product.category_id <= 0
-    ) {
-      return res.status(400).json({
-        message: "Incorrect data sent",
-      });
-    }
-
-    const result = await pool.query(
-      "INSERT INTO products (name, description, price, stock, category_id) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-      [
-        product.name,
-        product.description,
-        product.price,
-        product.stock,
-        product.category_id,
-      ],
-    );
-    res.status(201).json({
-      message: `The product is added successfully`,
-      result: result.rows[0],
-    });
-  } catch (error) {
-    console.error("Error adding product:", error);
-    res.status(500).json({
-      message: "Internal server error",
-    });
-  }
-});
-
-app.get("/products/:id", async (req, res) => {
-  try {
-    let prod_id = req.params.id;
-    const result = await pool.query(
-      `SELECT * FROM products WHERE products.id = $1`,
-      [prod_id],
-    );
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-    res.json(result.rows[0]);
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
-  }
-});
-
-app.put("/products/:id", async (req, res) => {
+app.put("/products/:id", adminAuth, async (req, res, next) => {
   try {
     const prod_id = req.params.id;
     const updated_data = req.body;
@@ -148,12 +82,11 @@ app.put("/products/:id", async (req, res) => {
     }
     res.json(result.rows[0]);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal server error" });
+    next(error);
   }
 });
 
-app.delete("/products/:id", async (req, res) => {
+app.delete("/products/:id", adminAuth, async (req, res, next) => {
   try {
     let prod_id = req.params.id;
     const result = await pool.query(
@@ -169,23 +102,18 @@ app.delete("/products/:id", async (req, res) => {
       message: `The product with id = ${prod_id} is deleted`,
       result: result.rows,
     });
-  } catch {
-    res.status(404).json({ message: "Not found" });
+  } catch (error) {
+    next(error);
   }
 });
 
-app.get("/categories", async (req, res) => {
+app.get("/categories", async (req, res, next) => {
   try {
     const result = await pool.query("SELECT * FROM categories");
     res.json(result.rows);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
+    next(error);
   }
-});
-
-app.get("/test-err", (req, res, next) => {
-  const error = new Error("Test error triggered!");
-  next(error);
 });
 
 app.use(errorHandler);
