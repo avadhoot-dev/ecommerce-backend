@@ -14,10 +14,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/products", productRoutes);
-app.use("/products", productRoutes);
-app.use("/products/:id", productRoutes);
-app.use("/products/:id", productRoutes);
-app.use("/products/:id", productRoutes);
 
 app.get("/categories", async (req, res, next) => {
   try {

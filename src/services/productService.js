@@ -8,7 +8,7 @@ const getAllProducts = async () => {
 
 const getProductById = async (prod_id) => {
   const result = await pool.query(
-    `SELECT * FROM products WHERE products.id = $1`,
+    `SELECT products.*, categories.name AS category_name FROM products INNER JOIN categories ON products.category_id = categories.id WHERE products.id = $1`,
     [prod_id],
   );
   if (result.rows.length === 0) {
