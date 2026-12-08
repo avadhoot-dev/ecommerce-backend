@@ -30,8 +30,17 @@ const validateCreateProduct = (req, res, next) => {
 };
 
 const validateUpdateProduct = (req, res, next) => {
-  const updated_data = req.body;
+  const allowedFields = ["name", "description", "price", "stock"];
+  const submittedFields = Object.keys(req.body);
 
+  const hasUnauthorizedField = submittedFields.some((field) => {
+    return !allowedFields.includes(field);
+  });
+  if (hasUnauthorizedField) {
+    return next(new AppError("Unauthorized fields in request body", 400));
+  }
+
+  const updated_data = req.body;
   if (updated_data.price !== undefined) {
     if (typeof updated_data.price !== "number" || updated_data.price <= 0) {
       return next(new AppError("Price must be a positive number", 400));
@@ -56,7 +65,14 @@ const validateUpdateProduct = (req, res, next) => {
     if (typeof updated_data.description !== "string") {
       return next(new AppError("Description must be a string", 400));
     }
+    if (
+      updated_data.description.length === 0 ||
+      updated_data.description.trim().length === 0
+    ) {
+      return next(new AppError("Description cannot be empty", 400));
+    }
   }
+
   next();
 };
 export { validateProductId, validateCreateProduct, validateUpdateProduct };
