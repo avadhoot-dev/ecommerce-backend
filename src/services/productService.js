@@ -30,4 +30,52 @@ const createProduct = async (productData) => {
   );
   return result.rows[0];
 };
-export { getAllProducts, getProductById, createProduct };
+
+const updateProduct = async (prod_id, updated_data) => {
+  const fields = [];
+  const values = [];
+  let index = 1;
+
+  for (const key of ["name", "description", "price", "stock"]) {
+    if (updated_data[key] !== undefined) {
+      fields.push(`${key} = $${index}`);
+      values.push(updated_data[key]);
+      index++;
+    }
+  }
+  if (fields.length === 0) {
+    return "NO_FIELDS";
+  }
+  values.push(prod_id);
+  const query = `
+    UPDATE products
+    SET ${fields.join(", ")}
+    WHERE id = $${index}
+    RETURNING *
+  `;
+  const result = await pool.query(query, values);
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+  return result.rows[0];
+};
+
+const deleteProduct = async (prod_id) => {
+  const result = await pool.query(
+    `DELETE FROM products WHERE id = $1 RETURNING *`,
+    [prod_id],
+  );
+  if (result.rows.length === 0) {
+    return null;
+  }
+  return result.rows[0];
+};
+
+export {
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+};

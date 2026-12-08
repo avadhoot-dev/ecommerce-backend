@@ -2,8 +2,10 @@ import {
   getAllProducts,
   getProductById,
   createProduct,
+  updateProduct,
+  deleteProduct,
 } from "../services/productService.js";
-
+import AppError from "../utils/AppError.js";
 const getProducts = async (req, res, next) => {
   try {
     const productDatas = await getAllProducts();
@@ -18,9 +20,7 @@ const getProduct = async (req, res, next) => {
     const prod_id = req.params.id;
     const productData = await getProductById(prod_id);
     if (productData == null) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
+      return next(new AppError("Product not found", 404));
     }
     res.json(productData);
   } catch (error) {
@@ -31,22 +31,6 @@ const getProduct = async (req, res, next) => {
 const createProductController = async (req, res, next) => {
   try {
     const productData = req.body;
-    if (
-      typeof productData.name !== "string" ||
-      !productData.name.trim() ||
-      typeof productData.description !== "string" ||
-      !productData.description.trim() ||
-      !Number.isFinite(productData.price) ||
-      productData.price <= 0 ||
-      !Number.isInteger(productData.stock) ||
-      productData.stock < 0 ||
-      !Number.isInteger(productData.category_id) ||
-      productData.category_id <= 0
-    ) {
-      return res.status(400).json({
-        message: "Incorrect data sent",
-      });
-    }
 
     const createdProduct = await createProduct(productData);
     res.status(201).json({
@@ -58,4 +42,48 @@ const createProductController = async (req, res, next) => {
   }
 };
 
-export { getProducts, getProduct, createProductController };
+const updateProductController = async (req, res, next) => {
+  try {
+    const prod_id = req.params.id;
+    const updated_data = req.body;
+
+    const updatedProduct = await updateProduct(prod_id, updated_data);
+    if (updatedProduct === "NO_FIELDS") {
+      return next(new AppError("No fields to update", 400));
+    }
+    if (updatedProduct === null) {
+      return next(new AppError("Product not found", 404));
+    }
+
+    res.status(200).json({
+      message: `The product is updated successfully`,
+      result: updatedProduct,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteProductController = async (req, res, next) => {
+  try {
+    const prod_id = req.params.id;
+    const deltedProduct = await deleteProduct(prod_id);
+    if (deltedProduct == null) {
+      return next(new AppError("Product not found", 404));
+    }
+    res.json({
+      message: `The product with id = ${prod_id} is deleted`,
+      result: deltedProduct,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  getProducts,
+  getProduct,
+  createProductController,
+  updateProductController,
+  deleteProductController,
+};
