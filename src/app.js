@@ -5,6 +5,7 @@ import adminAuth from "./middleware/adminAuth.js";
 import errorHandler from "./middleware/errorHandler.js";
 import pool from "../config/db.js";
 import productRoutes from "./routes/productRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 const app = express();
 
 app.use(express.json(), morgan("dev"), requestLogger);
@@ -23,6 +24,8 @@ app.get("/categories", async (req, res, next) => {
     next(error);
   }
 });
+
+app.use("/auth", authRoutes);
 
 app.use(errorHandler);
 

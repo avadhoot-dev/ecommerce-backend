@@ -1,5 +1,6 @@
 import express from "express";
 import adminAuth from "../middleware/adminAuth.js";
+import authenticateToken from "../middleware/authenticateToken.js";
 import {
   validateProductId,
   validateCreateProduct,
@@ -14,15 +15,28 @@ import {
 } from "../controllers/productController.js";
 const router = express.Router();
 
-router.get("/", getProducts);
-router.get("/:id", validateProductId, getProduct);
-router.post("/", adminAuth, validateCreateProduct, createProductController);
+router.get("/", authenticateToken, getProducts);
+router.get("/:id", authenticateToken, validateProductId, getProduct);
+router.post(
+  "/",
+  authenticateToken,
+  adminAuth,
+  validateCreateProduct,
+  createProductController,
+);
 router.put(
   "/:id",
+  authenticateToken,
   adminAuth,
   validateProductId,
   validateUpdateProduct,
   updateProductController,
 );
-router.delete("/:id", adminAuth, validateProductId, deleteProductController);
+router.delete(
+  "/:id",
+  authenticateToken,
+  adminAuth,
+  validateProductId,
+  deleteProductController,
+);
 export default router;
