@@ -16,28 +16,21 @@ The project is being developed incrementally, following practical backend develo
 
 **Product & Category Management**
 
-- Product CRUD operations.
-- Category management.
-- PostgreSQL database integration.
-- Parameterized SQL queries to prevent SQL injection.
-- Request validation for product operations.
-- Protection against unauthorized fields in product updates.
+- Product CRUD, category retrieval, PostgreSQL integration, parameterized queries, and input validation.
 
 **Authentication & Authorization**
 
-- User registration and login.
-- Password hashing using bcrypt.
-- JWT-based authentication.
-- JWT verification middleware.
-- Role-based authorization for admin operations.
-- Protected product endpoints.
-- User profile endpoint (`GET /auth/me`).
-- Authentication input validation.
-- Authentication rate limiting.
-- Centralized error handling.
-- Basic logout endpoint.
+- User registration/login, bcrypt password hashing, JWT authentication, role-based access control, protected routes, and rate limiting.
 
-> Note: Logout is currently basic. JWT tokens are not invalidated server-side and remain valid until expiration.
+**Address Management**
+
+- Full address CRUD, ownership validation, and transaction-based default address management.
+
+**Backend Architecture**
+
+- Layered architecture, reusable middleware, centralized error handling, and PostgreSQL connection pooling.
+
+> **Note:** Logout is currently basic. JWT tokens remain valid until expiration.
 
 ## Tech Stack
 
@@ -63,7 +56,7 @@ The project is being developed incrementally, following practical backend develo
 | POST   | `/auth/register` | Public        | Register a new user                    |
 | POST   | `/auth/login`    | Public        | Authenticate a user and generate a JWT |
 | GET    | `/auth/me`       | Authenticated | Get the current user's profile         |
-| POST   | `/auth/logout`   | Authenticated | Logout endpoint                        |
+| POST   | `/auth/logout`   | Authenticated | Basic logout endpoint                  |
 
 ### Products
 
@@ -80,6 +73,17 @@ The project is being developed incrementally, following practical backend develo
 | Method | Endpoint      | Access | Description             |
 | ------ | ------------- | ------ | ----------------------- |
 | GET    | `/categories` | Public | Retrieve all categories |
+
+### Addresses
+
+| Method | Endpoint                 | Access        | Description                 |
+| ------ | ------------------------ | ------------- | --------------------------- |
+| POST   | `/addresses`             | Authenticated | Create a new address        |
+| GET    | `/addresses`             | Authenticated | Retrieve all user addresses |
+| GET    | `/addresses/:id`         | Authenticated | Retrieve an address by ID   |
+| PUT    | `/addresses/:id`         | Authenticated | Update an address           |
+| DELETE | `/addresses/:id`         | Authenticated | Delete an address           |
+| PATCH  | `/addresses/:id/default` | Authenticated | Set an address as default   |
 
 ### Authentication Header
 
@@ -139,12 +143,11 @@ Replace the placeholder values with your actual configuration.
 
 ### 5. Set Up the Database
 
-Create a PostgreSQL database and execute the SQL files provided in the repository:
+Create a PostgreSQL database for the project.
 
-- `categories.sql`
-- `products.sql`
+Create the required tables for users, categories, products, and addresses according to the application's database schema.
 
-The authentication functionality also requires the `users` table to be created according to the application's user schema.
+Configure your database credentials in the `.env` file before starting the application.
 
 ### 6. Run the Application
 
@@ -176,6 +179,7 @@ ecommerce-backend/
 │
 ├── src/
 │   ├── controllers/
+│   │   ├── addressController.js
 │   │   ├── authController.js
 │   │   └── productController.js
 │   │
@@ -185,14 +189,17 @@ ecommerce-backend/
 │   │   ├── authLimiter.js
 │   │   ├── errorHandler.js
 │   │   ├── logger.js
+│   │   ├── validateAddress.js
 │   │   ├── validateProduct.js
 │   │   └── validateUser.js
 │   │
 │   ├── routes/
+│   │   ├── addressRoutes.js
 │   │   ├── authRoutes.js
 │   │   └── productRoutes.js
 │   │
 │   ├── services/
+│   │   ├── addressService.js
 │   │   ├── authService.js
 │   │   └── productService.js
 │   │
@@ -202,8 +209,7 @@ ecommerce-backend/
 │   ├── app.js
 │   └── server.js
 │
-├── categories.sql
-├── products.sql
+├── .gitignore
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -213,38 +219,28 @@ ecommerce-backend/
 
 ### Completed
 
-- [x] Initialize Node.js and Express.js.
-- [x] Integrate PostgreSQL.
+- [x] Initialize Node.js, Express.js, and PostgreSQL.
 - [x] Implement product and category APIs.
-- [x] Implement product CRUD operations.
-- [x] Add parameterized SQL queries.
-- [x] Implement request validation.
-- [x] Implement centralized error handling.
-- [x] Implement user registration and login.
-- [x] Implement password hashing with bcrypt.
-- [x] Implement JWT authentication.
-- [x] Implement role-based authorization.
+- [x] Implement product CRUD and request validation.
+- [x] Implement user authentication with bcrypt and JWT.
+- [x] Implement role-based authorization and protected routes.
 - [x] Implement authentication rate limiting.
-- [x] Implement protected product routes.
+- [x] Implement centralized error handling.
+- [x] Implement user profile and logout endpoints.
+- [x] Implement complete Address Management with ownership validation.
+- [x] Implement default address management using database transactions.
 
 ### Upcoming Features
 
-- [ ] Product search, filtering, and sorting.
 - [ ] Shopping cart management.
+- [ ] Product search, filtering, and sorting.
 - [ ] Order management and checkout.
-- [ ] Inventory management.
+- [ ] Inventory and order processing.
 - [ ] Payment gateway integration.
-- [ ] User profile and address management.
 - [ ] Order tracking.
 - [ ] Product reviews and ratings.
-- [ ] Additional API security improvements.
-- [ ] End-to-end API testing.
-
-## Project Status
-
-The Product CRUD and JWT Authentication & Authorization phases have been completed.
-
-The project is currently under active development, with the next phase focused on implementing core e-commerce functionality such as shopping cart management and order processing.
+- [ ] Wishlist management.
+- [ ] Additional security improvements and end-to-end API testing.
 
 ---
 
