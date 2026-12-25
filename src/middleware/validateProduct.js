@@ -9,7 +9,6 @@ const validateProductId = (req, res, next) => {
 
   next();
 };
-
 const validateCreateProduct = (req, res, next) => {
   const productData = req.body;
   if (
