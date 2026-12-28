@@ -50,7 +50,7 @@ WHERE user_id = $1 and address_id = $2 RETURNING *`,
     }
     throw error;
   } finally {
-    client.release();
+    client.release(rollbackError);
   }
 };
 

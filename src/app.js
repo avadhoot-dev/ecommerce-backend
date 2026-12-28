@@ -5,6 +5,7 @@ import adminAuth from "./middleware/adminAuth.js";
 import errorHandler from "./middleware/errorHandler.js";
 import pool from "../config/db.js";
 import productRoutes from "./routes/productRoutes.js";
+import cartRoutes from "./routes/cartRoutes.js";
 import addressRoutes from "./routes/addressRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 const app = express();
@@ -16,6 +17,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/products", productRoutes);
+app.use("/cart", cartRoutes);
 
 app.use("/address", addressRoutes);
 app.get("/categories", async (req, res, next) => {
