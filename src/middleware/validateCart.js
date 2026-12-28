@@ -41,4 +41,15 @@ const validateCart = (req, res, next) => {
   next();
 };
 
-export { validateCart };
+const validateQuantity = (req, res, next) => {
+  const newQuantity = req.body.quantity;
+  if (newQuantity === undefined) {
+    return next(new AppError("Quantity is required", 400));
+  }
+  if (!Number.isInteger(newQuantity) || newQuantity <= 0) {
+    return next(new AppError("quantity must be a positive integer", 400));
+  }
+  next();
+};
+
+export { validateCart, validateQuantity };

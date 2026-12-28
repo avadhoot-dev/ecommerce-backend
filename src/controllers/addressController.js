@@ -90,7 +90,7 @@ const updateAddressController = async (req, res, next) => {
     }
 
     res.status(200).json({
-      message: `The address is updated successfully`,
+      message: `The address is updated successfully `,
       result: updatedAddress,
     });
   } catch (error) {

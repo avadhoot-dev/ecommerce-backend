@@ -29,6 +29,7 @@ router.patch(
   validateAddressId,
   setDefaultAddressController,
 );
+
 router.delete(
   "/:id",
   authenticateToken,
