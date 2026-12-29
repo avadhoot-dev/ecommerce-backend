@@ -26,9 +26,23 @@ The project is being developed incrementally, following practical backend develo
 
 - Full address CRUD, ownership validation, and transaction-based default address management.
 
-**Backend Architecture**
+**Shopping Cart Management**
+
+- Add, retrieve, update, and remove cart items.
+- Automatic cart creation and quantity management.
+- Product stock validation.
+- User-specific cart access and ownership validation.
+- Transaction handling and `ON DELETE CASCADE`.
+
+**Backend Architecture & Improvements**
 
 - Layered architecture, reusable middleware, centralized error handling, and PostgreSQL connection pooling.
+- Improved transaction cleanup and empty-cart handling.
+- Request-body and address creation validation.
+- Improved authentication rate limiting using `skipSuccessfulRequests`.
+- PostgreSQL error handling for common constraint violations.
+- Standardized address routes to `/addresses`.
+- Created and verified `schema.sql` containing the database structure without application records.
 
 > **Note:** Logout is currently basic. JWT tokens remain valid until expiration.
 
@@ -85,6 +99,16 @@ The project is being developed incrementally, following practical backend develo
 | DELETE | `/addresses/:id`         | Authenticated | Delete an address           |
 | PATCH  | `/addresses/:id/default` | Authenticated | Set an address as default   |
 
+### Shopping Cart
+
+| Method | Endpoint          | Access        | Description                    |
+| ------ | ----------------- | ------------- | ------------------------------ |
+| POST   | `/cart/items`     | Authenticated | Add a product to the cart      |
+| GET    | `/cart`           | Authenticated | Retrieve the user's cart       |
+| PATCH  | `/cart/items/:id` | Authenticated | Update product quantity        |
+| DELETE | `/cart/items/:id` | Authenticated | Remove a product from the cart |
+| DELETE | `/cart`           | Authenticated | Delete the entire cart         |
+
 ### Authentication Header
 
 Protected endpoints require a valid JWT access token in the request header.
@@ -124,7 +148,7 @@ npm install
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root and configure your PostgreSQL credentials and JWT secret.
+Create a `.env` file in the project root.
 
 ```env
 DB_USER=your_database_user
@@ -143,11 +167,9 @@ Replace the placeholder values with your actual configuration.
 
 ### 5. Set Up the Database
 
-Create a PostgreSQL database for the project.
+Create a PostgreSQL database and execute the SQL statements from `schema.sql` to create the required tables and relationships.
 
-Create the required tables for users, categories, products, and addresses according to the application's database schema.
-
-Configure your database credentials in the `.env` file before starting the application.
+The schema file contains the database structure without application records.
 
 ### 6. Run the Application
 
@@ -179,36 +201,14 @@ ecommerce-backend/
 │
 ├── src/
 │   ├── controllers/
-│   │   ├── addressController.js
-│   │   ├── authController.js
-│   │   └── productController.js
-│   │
 │   ├── middleware/
-│   │   ├── adminAuth.js
-│   │   ├── authenticateToken.js
-│   │   ├── authLimiter.js
-│   │   ├── errorHandler.js
-│   │   ├── logger.js
-│   │   ├── validateAddress.js
-│   │   ├── validateProduct.js
-│   │   └── validateUser.js
-│   │
 │   ├── routes/
-│   │   ├── addressRoutes.js
-│   │   ├── authRoutes.js
-│   │   └── productRoutes.js
-│   │
 │   ├── services/
-│   │   ├── addressService.js
-│   │   ├── authService.js
-│   │   └── productService.js
-│   │
 │   ├── utils/
-│   │   └── AppError.js
-│   │
 │   ├── app.js
 │   └── server.js
 │
+├── schema.sql
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
@@ -219,20 +219,20 @@ ecommerce-backend/
 
 ### Completed
 
-- [x] Initialize Node.js, Express.js, and PostgreSQL.
-- [x] Implement product and category APIs.
-- [x] Implement product CRUD and request validation.
-- [x] Implement user authentication with bcrypt and JWT.
-- [x] Implement role-based authorization and protected routes.
-- [x] Implement authentication rate limiting.
-- [x] Implement centralized error handling.
-- [x] Implement user profile and logout endpoints.
-- [x] Implement complete Address Management with ownership validation.
-- [x] Implement default address management using database transactions.
+- [x] Node.js, Express.js, and PostgreSQL setup.
+- [x] Product and category APIs.
+- [x] User authentication and authorization.
+- [x] Centralized error handling.
+- [x] Authentication rate limiting.
+- [x] Address Management with ownership validation.
+- [x] Transaction-based default address management.
+- [x] Backend validation and error-handling improvements.
+- [x] Shopping Cart Management.
+- [x] Cart stock validation and transaction handling.
+- [x] Database schema creation and verification.
 
 ### Upcoming Features
 
-- [ ] Shopping cart management.
 - [ ] Product search, filtering, and sorting.
 - [ ] Order management and checkout.
 - [ ] Inventory and order processing.
@@ -241,6 +241,7 @@ ecommerce-backend/
 - [ ] Product reviews and ratings.
 - [ ] Wishlist management.
 - [ ] Additional security improvements and end-to-end API testing.
+- [ ] React.js frontend integration.
 
 ---
 
