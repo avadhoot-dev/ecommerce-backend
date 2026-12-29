@@ -1,6 +1,9 @@
 import AppError from "../utils/AppError.js";
 
 const validateRegister = (req, res, next) => {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return next(new AppError("Request body is required", 400));
+  }
   const { username, email, password } = req.body;
 
   if (typeof username !== "string" || username.trim() === "") {
@@ -31,6 +34,9 @@ const validateRegister = (req, res, next) => {
   next();
 };
 const validateLogin = (req, res, next) => {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return next(new AppError("Request body is required", 400));
+  }
   const { email, password } = req.body;
 
   if (typeof email !== "string" || email.trim() === "") {

@@ -60,7 +60,11 @@ const updateProductQuantityController = async (req, res, next) => {
   try {
     const user_id = req.user.user_id;
     const prod_id = req.params.id;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const newQuantity = req.body.quantity;
+
     const updatedQuantity = await updateProductQuantity(
       newQuantity,
       prod_id,

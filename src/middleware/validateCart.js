@@ -42,10 +42,14 @@ const validateCart = (req, res, next) => {
 };
 
 const validateQuantity = (req, res, next) => {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return next(new AppError("Request body is required", 400));
+  }
   const newQuantity = req.body.quantity;
   if (newQuantity === undefined) {
     return next(new AppError("Quantity is required", 400));
   }
+
   if (!Number.isInteger(newQuantity) || newQuantity <= 0) {
     return next(new AppError("quantity must be a positive integer", 400));
   }

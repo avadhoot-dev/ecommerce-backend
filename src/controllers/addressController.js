@@ -11,6 +11,9 @@ import {
 const createAddressController = async (req, res, next) => {
   try {
     const user_id = req.user.user_id;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const addressFields = req.body;
     const createdAddress = await createAddress(addressFields, user_id);
     res.status(201).json({
@@ -75,6 +78,9 @@ const updateAddressController = async (req, res, next) => {
   try {
     const user_id = req.user.user_id;
     const address_id = req.params.id;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const updated_data = req.body;
 
     const updatedAddress = await updateAddress(

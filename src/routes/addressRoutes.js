@@ -2,6 +2,7 @@ import express from "express";
 import authenticateToken from "../middleware/authenticateToken.js";
 import {
   validateAddressId,
+  validateCreateAddress,
   validateUpdateAddress,
 } from "../middleware/validateAddress.js";
 import {
@@ -13,7 +14,12 @@ import {
   deleteAddressController,
 } from "../controllers/addressController.js";
 const router = express.Router();
-router.post("/", authenticateToken, createAddressController);
+router.post(
+  "/",
+  authenticateToken,
+  validateCreateAddress,
+  createAddressController,
+);
 router.get("/", authenticateToken, getAddresses);
 router.get("/:id", authenticateToken, validateAddressId, getAddress);
 router.put(

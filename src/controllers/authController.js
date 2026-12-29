@@ -2,6 +2,9 @@ import jwt from "jsonwebtoken";
 import { createUser, authenticateUser } from "../services/authService.js";
 const registerUser = async (req, res, next) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const { username, email, password } = req.body;
 
     const user = await createUser(username, email, password);
@@ -16,7 +19,11 @@ const registerUser = async (req, res, next) => {
 
 const loginUser = async (req, res, next) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const { email, password } = req.body;
+
     const user = await authenticateUser(email, password);
     const token = jwt.sign(
       {

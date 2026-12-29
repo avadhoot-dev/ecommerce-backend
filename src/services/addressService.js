@@ -18,6 +18,7 @@ const createAddress = async (addressFields, user_id) => {
 
 const setDefaultAddress = async (user_id, address_id) => {
   const client = await pool.connect();
+  let rollbackError;
   try {
     await client.query("BEGIN");
     await client.query(

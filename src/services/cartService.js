@@ -77,13 +77,16 @@ const getCart = async (user_id) => {
     [user_id],
   );
 
+  if (getCartId.rows.length === 0) {
+    return [];
+  }
   const cart_id = getCartId.rows[0].cart_id;
   const result = await pool.query(
-    "SELECT * FROM cart_items WHERE cart_id = $1",
+    "SELECT ci.cart_item_id, ci.cart_id, ci.product_id, p.name AS product_name, p.price, ci.quantity, ci.created_at, ci.updated_at FROM cart_items ci JOIN products p ON ci.product_id = p.id WHERE ci.cart_id = $1",
     [cart_id],
   );
   if (result.rows.length === 0) {
-    return null;
+    return [];
   }
   return result.rows;
 };

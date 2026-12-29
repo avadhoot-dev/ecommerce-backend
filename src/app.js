@@ -19,7 +19,7 @@ app.get("/", (req, res) => {
 app.use("/products", productRoutes);
 app.use("/cart", cartRoutes);
 
-app.use("/address", addressRoutes);
+app.use("/addresses", addressRoutes);
 app.get("/categories", async (req, res, next) => {
   try {
     const result = await pool.query("SELECT * FROM categories");

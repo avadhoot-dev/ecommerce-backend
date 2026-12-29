@@ -11,7 +11,11 @@ const validateProductId = (req, res, next) => {
 };
 
 const validateCreateProduct = (req, res, next) => {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return next(new AppError("Request body is required", 400));
+  }
   const productData = req.body;
+
   if (
     typeof productData.name !== "string" ||
     !productData.name.trim() ||
@@ -31,6 +35,9 @@ const validateCreateProduct = (req, res, next) => {
 
 const validateUpdateProduct = (req, res, next) => {
   const allowedFields = ["name", "description", "price", "stock"];
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return next(new AppError("Request body is required", 400));
+  }
   const submittedFields = Object.keys(req.body);
 
   const hasUnauthorizedField = submittedFields.some((field) => {

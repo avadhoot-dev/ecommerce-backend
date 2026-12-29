@@ -30,6 +30,9 @@ const getProduct = async (req, res, next) => {
 
 const createProductController = async (req, res, next) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const productData = req.body;
 
     const createdProduct = await createProduct(productData);
@@ -45,6 +48,9 @@ const createProductController = async (req, res, next) => {
 const updateProductController = async (req, res, next) => {
   try {
     const prod_id = req.params.id;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return next(new AppError("Request body is required", 400));
+    }
     const updated_data = req.body;
 
     const updatedProduct = await updateProduct(prod_id, updated_data);
